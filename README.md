@@ -9,4 +9,3 @@ Xem online: https://hieutechezviz.github.io/HSK5/
 - Bài đọc: bài khóa từng câu kèm pinyin, dịch, 8 câu hỏi đọc hiểu.
 - Kiểm tra: đề tự sinh từ từ vựng.
 
-`firebase-rules.json`: rules cho Realtime Database (dùng chung project với HSK4, thêm `stats5` và `presence5`).
