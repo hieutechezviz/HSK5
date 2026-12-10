@@ -222,6 +222,41 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 18px 30px}
   :root:not([data-theme="light"]) .item details summary{color:#f0c07a}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- từ tự thêm & ghi chú riêng ---------- */
+.minerow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.minerow .btn{font-size:13px;padding:6px 12px}
+.btn.danger{color:var(--rose)}
+.wnote>div+div{margin-top:8px;padding-top:8px;border-top:1px dashed #f0c98a}
+.wnote .mynote b.t{color:var(--jade-700)}
+.item.mine{border-style:dashed;border-color:var(--jade-300)}
+.minetag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--jade-100);color:var(--jade-700);margin-right:4px}
+.item details.my summary{color:var(--jade-700)}
+.item details.my summary::before{content:"📝 "}
+.item details.my div{background:var(--jade-50)}
+.item .mynb{margin-top:8px;margin-left:4px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.item .mynb:hover{border-color:var(--jade-300);color:var(--jade-700)}
+.minedlg{border:1px solid var(--line);border-radius:16px;padding:0;width:min(540px,94vw);max-height:92vh;background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+.minedlg::backdrop{background:rgba(5,30,27,.45)}
+.minedlg form{padding:16px 18px;display:grid;gap:10px}
+.minedlg h3{margin:0;font-size:18px}
+.minedlg .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.minedlg label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.minedlg input,.minedlg select,.minedlg textarea{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:400;width:100%;box-sizing:border-box}
+.minedlg textarea{resize:vertical}
+.minedlg .hzin{font-family:"Noto Serif SC",serif;font-size:20px}
+.minedlg fieldset{border:1px dashed var(--line);border-radius:12px;padding:8px 10px 10px;display:grid;gap:8px;margin:0}
+.minedlg legend{font-size:12.5px;font-weight:700;color:var(--muted);padding:0 4px}
+.minedlg [hidden]{display:none!important}
+.mdhint{font-size:12.5px;color:var(--muted);margin:0}
+.mderr{color:var(--rose);font-size:13.5px;font-weight:600;margin:0}
+.mdbtns{display:flex;gap:8px;justify-content:flex-end}
+.mineflash{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--jade-700);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:50;box-shadow:var(--shadow);max-width:90vw;text-align:center}
+@media(max-width:480px){.minedlg .f2{grid-template-columns:1fr}}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .wnote>div+div{border-color:#4a3a1c}
+  :root:not([data-theme="light"]) .wnote .mynote b.t{color:var(--jade-300)}
+  :root:not([data-theme="light"]) .mineflash{background:var(--jade-500);color:#042320}
+}
 </style>
 </head>
 <body>
@@ -305,7 +340,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 18px 30px}
         <span id="knownStat"></span>
       </div>
       <div class="syncrow" id="syncRow" hidden>
-        <span id="syncMsg">Dấu “đã thuộc” đang lưu trên trình duyệt này.</span>
+        <span id="syncMsg">Dấu “đã thuộc”, từ tự thêm và ghi chú đang lưu trên trình duyệt này.</span>
         <button class="btn" id="syncIn">🔄 Đăng nhập Google để đồng bộ</button>
         <button class="btn" id="syncOut" hidden>Đăng xuất</button>
       </div>
@@ -6945,7 +6980,7 @@ function buildTest(){
   pool(5).forEach(w=>{
     const wrong=shuffled(V.filter(x=>x!==w)).slice(0,3).map(x=>x.vi);
     const opts=shuffled([w.vi,...wrong]);
-    qs.push({q:`${w.hz}（${w.py}）nghĩa là gì?`,o:opts,a:opts.indexOf(w.vi),e:`${w.hz} ${w.py} — ${w.vi}. Ví dụ: ${w.ex.hz}`});
+    qs.push({q:`${w.hz}${w.py?'（'+w.py+'）':' '}nghĩa là gì?`,o:opts,a:opts.indexOf(w.vi),e:`${w.hz} ${w.py} — ${w.vi}. ${w.ex.hz?'Ví dụ: '+w.ex.hz:''}`});
   });
   // Việt -> Hán
   pool(5).forEach(w=>{
@@ -6954,7 +6989,7 @@ function buildTest(){
     qs.push({q:`“${w.vi}” — từ nào đúng?`,o:opts,a:opts.indexOf(w.hz),e:`${w.hz} ${w.py} — ${w.vi}.`});
   });
   // Điền từ vào ví dụ
-  pool(5).forEach(w=>{
+  shuffled(V.filter(x=>x.ex.hz.includes(x.hz))).slice(0,5).forEach(w=>{
     const blank=w.ex.hz.replace(w.hz,'＿＿');
     const wrong=shuffled(V.filter(x=>x!==w)).slice(0,3).map(x=>x.hz);
     const opts=shuffled([w.hz,...wrong]);
@@ -6984,6 +7019,251 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')step(1);
   if(e.key==='ArrowLeft')step(-1);
 });
+
+/* ================= TỪ TỰ THÊM & GHI CHÚ RIÊNG ================= */
+// Lưu trên trình duyệt (MINE_KEY); khi đăng nhập Google thì đồng bộ ở users/{uid}/mine5
+// mine.words[id] = {id,l,hz,py,hv,vi,pos,ex:{hz,py,vi},mynote,t}   (từ tự thêm, l = số bài)
+// mine.notes[kid] = "ghi chú"                                      (ghi chú riêng cho từ có sẵn trong sách)
+const MINE_KEY='hsk5-mine';
+let mine={words:{},notes:{}};
+try{const s=JSON.parse(localStorage.getItem(MINE_KEY)||'null');
+  if(s&&typeof s==='object') mine={words:s.words||{},notes:s.notes||{}};}catch(e){}
+const saveMine=()=>{try{localStorage.setItem(MINE_KEY,JSON.stringify(mine));}catch(e){}};
+let onMineChange=null;   // gán bởi phần đồng bộ Firebase khi đã đăng nhập
+const myNote=(l,w)=>w.mine?(w.mynote||''):(mine.notes[kid(l,w)]||'');
+const nl2br=s=>esc(s).replace(/\n/g,'<br>');
+const str=v=>typeof v==='string'?v.trim():'';
+
+// Đưa từ tự thêm vào cuối danh sách từ của từng bài (giữ nguyên đối tượng cũ khi sửa)
+function applyMine(){
+  const recs=Object.values(mine.words).filter(r=>r&&r.id&&str(r.hz)&&LESSONS.some(l=>l.id===r.l));
+  const byId=Object.fromEntries(recs.map(r=>[r.id,r]));
+  LESSONS.forEach(l=>{
+    const old=Object.fromEntries(l.vocab.filter(w=>w.mine).map(w=>[w.id,w]));
+    const my=recs.filter(r=>r.l===l.id).sort((a,b)=>(a.t||0)-(b.t||0)).map(r=>{
+      const w=old[r.id]||{mine:true,id:r.id};
+      const ex=r.ex||{};
+      return Object.assign(w,{hz:str(r.hz),py:str(r.py),hv:str(r.hv),vi:str(r.vi),pos:str(r.pos),
+        mynote:str(r.mynote),t:r.t||0,ex:{hz:str(ex.hz),py:str(ex.py),vi:str(ex.vi)}});
+    });
+    const book=l.vocab.filter(w=>!w.mine);
+    l.vocab.splice(0,l.vocab.length,...book,...my);
+  });
+  return byId;
+}
+
+// Vẽ lại sau khi thêm / sửa / xoá từ (focus: từ cần mở thẻ)
+function refreshMineUI(focus){
+  const flipped=$('#card').classList.contains('flipped');
+  const keep=focus||(order.length?cur().w:null);
+  if(review) setDeck(deck.filter(x=>x.l.vocab.includes(x.w)),review);
+  else setDeck(L.vocab.map(w=>({w,l:L})),null);
+  if(keep){const i=deck.findIndex(x=>x.w===keep);if(i>=0){pos=order.indexOf(i);drawCard();
+    if(flipped&&!focus){$('#card').classList.add('flipped');syncNote();}}}
+  const n=$('#hStats .stat .n'); if(n) n.textContent=L.vocab.length;
+  syncStats();
+  if(!$('#testList .opt:disabled')) buildTest();
+}
+// Chỉ ghi chú thay đổi: vẽ lại thẻ và danh sách, giữ nguyên chỗ đang xem
+function refreshNotesUI(){
+  if(order.length){const f=$('#card').classList.contains('flipped');drawCard();if(f){$('#card').classList.add('flipped');syncNote();}}
+  drawList($('#q').value);
+}
+
+/* ---- thẻ từ: thêm ghi chú riêng, nhãn "Từ tự thêm", ẩn ví dụ trống ---- */
+const _drawCard=drawCard;
+drawCard=function(){
+  _drawCard();
+  if(!order.length) return;
+  const {w,l}=cur(), mn=myNote(l,w);
+  $('#wNote').innerHTML=(w.note?`<div><b class="t">⚠ Lưu ý về từ ${esc(w.hz)}:</b>${w.note}</div>`:'')+
+    (mn?`<div class="mynote"><b class="t">📝 Ghi chú của bạn:</b><br>${nl2br(mn)}</div>`:'');
+  if(w.mine) $('#fPos').textContent=['Từ tự thêm',w.pos].filter(Boolean).join(' · ');
+  $('#bEx').hidden=!w.ex.hz;
+  $('#mNote').textContent=w.mine?'✎ Sửa từ & lưu ý':mn?'✎ Sửa ghi chú':'✎ Thêm ghi chú';
+  $('#mDel').hidden=!w.mine;
+  syncNote();
+};
+syncNote=function(){
+  if(!order.length) return;
+  const {w,l}=cur();
+  $('#wNote').hidden=!((w.note||myNote(l,w))&&$('#card').classList.contains('flipped'));
+};
+
+/* ---- danh sách: nhãn "Tự thêm", ghi chú riêng, nút ✎ ---- */
+const _drawList=drawList;
+drawList=function(kw=''){
+  _drawList(kw);
+  $$('#listGrid .item').forEach(it=>{
+    const m=$('.kmark',it); if(!m) return;
+    const l=LESSONS.find(x=>x.id===+m.dataset.l), w=l&&l.vocab[+m.dataset.i]; if(!w) return;
+    if(w.mine){it.classList.add('mine');$('.pos',it).insertAdjacentHTML('afterbegin','<span class="minetag">Tự thêm</span>');}
+    const mn=myNote(l,w);
+    if(mn) m.insertAdjacentHTML('beforebegin',`<details class="my"><summary>Ghi chú của bạn</summary><div>${nl2br(mn)}</div></details>`);
+    m.insertAdjacentHTML('afterend',`<button class="mynb" data-l="${l.id}" data-i="${m.dataset.i}" title="${w.mine?'Sửa từ':'Ghi chú'}">✎ ${w.mine?'Sửa':'Ghi chú'}</button>`);
+  });
+};
+$('#listGrid').addEventListener('click',e=>{
+  const b=e.target.closest('.mynb'); if(!b) return;
+  const l=LESSONS.find(x=>x.id===+b.dataset.l); openMine(l,l.vocab[+b.dataset.i]);
+});
+
+/* ---- nút và hộp nhập ---- */
+$('#reviewBtn').insertAdjacentHTML('beforebegin','<button class="btn" id="addWord">＋ Thêm từ mới</button>');
+$('#s-vocab .sec-head p').insertAdjacentText('beforeend',' Bấm “＋ Thêm từ mới” để bổ sung từ phát sinh trong bài, hoặc “✎ Ghi chú” để ghi lưu ý riêng cho từ.');
+$('.markrow').insertAdjacentHTML('afterend',`<div class="minerow">
+  <button class="btn" id="mNote">✎ Thêm ghi chú</button>
+  <button class="btn danger" id="mDel" hidden>🗑 Xoá từ</button></div>`);
+const POS=['danh từ','động từ','tính từ','phó từ','lượng từ','liên từ','giới từ','trợ từ','đại từ','số từ','thành ngữ','cụm từ'];
+document.body.insertAdjacentHTML('beforeend',`
+<dialog class="minedlg" id="mineDlg">
+  <form id="mineForm" novalidate>
+    <h3 id="mdTitle"></h3>
+    <div id="mdWord" style="display:grid;gap:10px">
+      <label>Thêm vào bài <select id="mdLesson">${LESSONS.map(l=>`<option value="${l.id}">Bài ${l.id} · ${esc(l.title)}</option>`).join('')}</select></label>
+      <div class="f2">
+        <label>Chữ Hán *<input id="mdHz" class="hzin" autocomplete="off" placeholder="例如：观察"></label>
+        <label>Pinyin<input id="mdPy" autocomplete="off" placeholder="guānchá"></label>
+        <label>Nghĩa tiếng Việt *<input id="mdVi" autocomplete="off" placeholder="quan sát"></label>
+        <label>Hán Việt<input id="mdHv" autocomplete="off" placeholder="quan sát"></label>
+      </div>
+      <label>Loại từ<input id="mdPos" list="mdPosList" autocomplete="off" placeholder="động từ"></label>
+      <datalist id="mdPosList">${POS.map(p=>`<option value="${p}">`).join('')}</datalist>
+      <fieldset><legend>Câu ví dụ (không bắt buộc)</legend>
+        <input id="mdExHz" class="hzin" autocomplete="off" placeholder="Câu chữ Hán có chứa từ này">
+        <input id="mdExPy" autocomplete="off" placeholder="Pinyin của câu">
+        <input id="mdExVi" autocomplete="off" placeholder="Nghĩa của câu">
+      </fieldset>
+    </div>
+    <label><span id="mdNoteLbl">Lưu ý / ghi chú</span><textarea id="mdNote" rows="3" placeholder="Ví dụ: dễ nhầm với …, hay đi với …, gặp trong câu …"></textarea></label>
+    <p class="mdhint" id="mdHint"></p>
+    <p class="mderr" id="mdErr" hidden></p>
+    <div class="mdbtns">
+      <button type="button" class="btn" id="mdCancel">Huỷ</button>
+      <button type="submit" class="btn solid" id="mdSave">Lưu</button>
+    </div>
+  </form>
+</dialog>`);
+const dlg=$('#mineDlg');
+dlg.addEventListener('keydown',e=>e.stopPropagation());   // không để phím mũi tên lật thẻ khi đang gõ
+$('#mdCancel').onclick=()=>dlg.close();
+
+let mEdit=null;   // {l,w} đang sửa; w=null khi thêm từ mới
+let mWarned='';   // đã nhắc "từ có ở bài khác" cho từ nào
+function openMine(l,w){
+  mEdit={l,w}; mWarned='';
+  const wordMode=!w||w.mine;
+  $('#mdWord').hidden=!wordMode;
+  $('#mdErr').hidden=true;
+  if(!w){
+    $('#mdTitle').textContent='＋ Thêm từ mới';
+    $('#mdLesson').value=l.id;
+    ['#mdHz','#mdPy','#mdVi','#mdHv','#mdPos','#mdExHz','#mdExPy','#mdExVi','#mdNote'].forEach(s=>$(s).value='');
+    $('#mdNoteLbl').textContent='Lưu ý / ghi chú';
+    $('#mdHint').textContent='Chỉ cần chữ Hán và nghĩa. Từ mới sẽ có trong thẻ từ, danh sách, tìm kiếm, ôn tập và đề kiểm tra.';
+  }else if(w.mine){
+    $('#mdTitle').textContent=`Sửa từ ${w.hz}`;
+    $('#mdLesson').value=l.id;
+    $('#mdHz').value=w.hz;$('#mdPy').value=w.py;$('#mdVi').value=w.vi;$('#mdHv').value=w.hv;$('#mdPos').value=w.pos;
+    $('#mdExHz').value=w.ex.hz;$('#mdExPy').value=w.ex.py;$('#mdExVi').value=w.ex.vi;$('#mdNote').value=w.mynote;
+    $('#mdNoteLbl').textContent='Lưu ý / ghi chú';
+    $('#mdHint').textContent='';
+  }else{
+    $('#mdTitle').textContent=`Ghi chú cho ${w.hz}${w.py?' ('+w.py+')':''} · Bài ${l.id}`;
+    $('#mdNote').value=myNote(l,w);
+    $('#mdNoteLbl').textContent='Ghi chú của bạn';
+    $('#mdHint').textContent='Ghi chú hiện dưới thẻ khi lật và trong danh sách từ. Để trống rồi bấm Lưu để xoá ghi chú.';
+  }
+  dlg.showModal();
+  setTimeout(()=>(wordMode?$('#mdHz'):$('#mdNote')).focus(),30);
+}
+function mdErr(msg){$('#mdErr').textContent=msg;$('#mdErr').hidden=false;}
+let flashT=0;
+function flash(msg){
+  let f=$('.mineflash'); if(!f){f=document.createElement('div');f.className='mineflash';document.body.append(f);}
+  f.textContent=msg;f.hidden=false;clearTimeout(flashT);flashT=setTimeout(()=>f.hidden=true,2600);
+}
+
+$('#mineForm').onsubmit=e=>{
+  e.preventDefault();
+  const {l:ol,w:ow}=mEdit, note=$('#mdNote').value.trim();
+  // Ghi chú cho từ có sẵn trong sách
+  if(ow&&!ow.mine){
+    const k=kid(ol,ow);
+    if(note) mine.notes[k]=note; else delete mine.notes[k];
+    saveMine(); if(onMineChange) onMineChange('notes',k,note||null);
+    dlg.close(); refreshNotesUI(); flash(note?'Đã lưu ghi chú':'Đã xoá ghi chú');
+    return;
+  }
+  const v=s=>$(s).value.trim();
+  const hz=v('#mdHz'), vi=v('#mdVi'), lid=+$('#mdLesson').value, l=LESSONS.find(x=>x.id===lid);
+  if(!hz) return mdErr('Hãy nhập chữ Hán.');
+  if(!/[㐀-鿿]/.test(hz)) return mdErr('Ô “Chữ Hán” cần có chữ Hán.');
+  if(!vi) return mdErr('Hãy nhập nghĩa tiếng Việt.');
+  const dup=l.vocab.find(x=>x.hz===hz&&x!==ow);
+  if(dup) return mdErr(dup.mine?`Bài ${lid} đã có từ ${hz} (bạn đã thêm trước đó).`
+    :`Từ ${hz} đã có trong Bài ${lid} của sách. Mở thẻ từ đó và bấm “✎ Thêm ghi chú” để ghi lưu ý.`);
+  // Từ đã có ở bài khác: nhắc một lần, bấm Lưu lần nữa thì vẫn thêm
+  const elsewhere=LESSONS.filter(x=>x!==l&&x.vocab.some(y=>y.hz===hz&&y!==ow)).map(x=>x.id);
+  if(elsewhere.length&&mWarned!==hz+'|'+lid){
+    mWarned=hz+'|'+lid;
+    return mdErr(`${hz} đã có ở Bài ${elsewhere.join(', ')}. Gõ “${hz}” vào ô tìm từ để xem. Bấm Lưu lần nữa nếu vẫn muốn thêm vào Bài ${lid}.`);
+  }
+  const id=ow?ow.id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const r={id,l:lid,hz,py:v('#mdPy'),hv:v('#mdHv'),vi,pos:v('#mdPos'),
+    ex:{hz:v('#mdExHz'),py:v('#mdExPy'),vi:v('#mdExVi')},mynote:note,t:ow?ow.t:Date.now()};
+  // Đổi chữ Hán hoặc chuyển bài: mang dấu "đã thuộc" theo
+  if(ow&&(ow.hz!==hz||ol.id!==lid)&&isKnown(ol,ow)){toggleKnown(ol,{hz:ow.hz});toggleKnown(l,{hz});}
+  mine.words[id]=r; saveMine(); if(onMineChange) onMineChange('words',id,r);
+  dlg.close();
+  applyMine();
+  const w=l.vocab.find(x=>x.mine&&x.id===id);
+  if(!review&&lid!==L.id) setLesson(lid);
+  refreshMineUI(w);
+  flash(ow?`Đã lưu từ ${hz}`:`Đã thêm ${hz} vào Bài ${lid}`+(review&&lid!==L.id?' (thoát ôn tập để xem)':''));
+};
+
+function deleteMine(l,w){
+  if(!confirm(`Xoá từ ${w.hz} (${w.vi}) khỏi Bài ${l.id}? Từ và ghi chú của nó sẽ mất hẳn.`)) return;
+  if(isKnown(l,w)) toggleKnown(l,w);
+  delete mine.words[w.id]; saveMine(); if(onMineChange) onMineChange('words',w.id,null);
+  applyMine(); refreshMineUI(); flash(`Đã xoá ${w.hz}`);
+}
+$('#addWord').onclick=()=>openMine(order.length&&review?cur().l:L,null);
+$('#mNote').onclick=()=>{if(!order.length)return;const {w,l}=cur();openMine(l,w);};
+$('#mDel').onclick=()=>{if(!order.length)return;const {w,l}=cur();if(w.mine)deleteMine(l,w);};
+
+/* ---- đồng bộ Firebase (gọi từ phần đăng nhập Google) ---- */
+const fbKey=k=>k.replace(/[.#$\[\]\/%]/g,c=>'%'+c.charCodeAt(0).toString(16));
+const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)
+  ?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+let mref=null;
+function mineDetach(){if(mref){mref.off();mref=null;}onMineChange=null;}
+async function mineAttach(db,user){
+  const ref=db.ref('users/'+user.uid+'/mine5'); mref=ref;
+  // Lần đầu trên máy này: đẩy từ và ghi chú chưa có trên mạng lên, không mất gì
+  const c=(await ref.get()).val()||{}, cw=c.words||{}, cn=c.notes||{}, up={};
+  Object.entries(mine.words).forEach(([id,r])=>{if(!cw[id]) up['words/'+id]=r;});
+  const has=new Set(Object.values(cn).map(x=>x&&x.k));
+  Object.entries(mine.notes).forEach(([k,t])=>{if(!has.has(k)) up['notes/'+fbKey(k)]={k,t};});
+  if(Object.keys(up).length) await ref.update(up);
+  if(mref!==ref) return;   // đã đăng xuất trong lúc chờ
+  onMineChange=(kind,id,v)=>{
+    const r=ref.child(kind==='words'?'words/'+id:'notes/'+fbKey(id));
+    (v==null?r.remove():r.set(kind==='words'?v:{k:id,t:v})).catch(()=>{});
+  };
+  ref.on('value',s=>{
+    const c=s.val()||{}, words={}, notes={};
+    Object.entries(c.words||{}).forEach(([id,r])=>{if(r&&r.hz)words[id]=Object.assign({ex:{}},r);});
+    Object.values(c.notes||{}).forEach(x=>{if(x&&x.k&&x.t)notes[x.k]=x.t;});
+    const wChanged=canon(words)!==canon(mine.words), nChanged=canon(notes)!==canon(mine.notes);
+    if(!wChanged&&!nChanged) return;
+    mine={words,notes}; saveMine();
+    if(wChanged){applyMine();refreshMineUI();} else refreshNotesUI();
+  });
+}
+
+applyMine();
 
 setLesson(LESSONS[LESSONS.length-1].id);
 </script>
@@ -7022,9 +7302,9 @@ const FIREBASE_CONFIG = {
     $('#syncOut').onclick=()=>auth.signOut();
     let kref=null;
     auth.onAuthStateChanged(async user=>{
-      if(kref){kref.off();kref=null;} onKnownToggle=null;
+      if(kref){kref.off();kref=null;} onKnownToggle=null; mineDetach();
       $('#syncIn').hidden=!!user; $('#syncOut').hidden=!user;
-      if(!user){$('#syncMsg').textContent='Dấu “đã thuộc” đang lưu trên trình duyệt này.';return;}
+      if(!user){$('#syncMsg').textContent='Dấu “đã thuộc”, từ tự thêm và ghi chú đang lưu trên trình duyệt này.';return;}
       $('#syncMsg').textContent='Đang đồng bộ…';
       try{
         kref=db.ref('users/'+user.uid+'/known');
@@ -7033,6 +7313,7 @@ const FIREBASE_CONFIG = {
         known.forEach(k=>{if(!cloud[k]) add[k]=true;});
         if(Object.keys(add).length) await kref.update(add);
         onKnownToggle=(k,on)=>{(on?kref.child(k).set(true):kref.child(k).remove()).catch(()=>{});};
+        mineAttach(db,user).catch(()=>{});
         kref.on('value',s=>{known=new Set(Object.keys(s.val()||{}));saveKnown();refreshKnownUI();
           $('#syncMsg').textContent=`✓ Đã đồng bộ (${user.email}) · ${known.size} từ đã thuộc`;});
       }catch(e){$('#syncMsg').textContent='Chưa đồng bộ được, dấu vẫn lưu trên máy này.';}
